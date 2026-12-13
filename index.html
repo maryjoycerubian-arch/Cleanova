@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanova — Dormitory Cleaning Management System</title>
+  <link rel="icon" type="image/png" href="Cleanova_Cosmic_Cleaning_Emblem.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================
+       AUTHENTICATION VIEW (LOG IN / SIGN UP)
+       ========================================================= -->
+  <div id="authScreen" class="auth-screen">
+    <header class="auth-topbar">
+      <div class="brand">
+        <div class="brand-emblem-wrap">
+          <img
+            src="Cleanova_Cosmic_Cleaning_Emblem.png"
+            alt="Cleanova Cosmic Cleaning Emblem"
+            class="brand-emblem-img"
+          />
+        </div>
+        <div>
+          <span class="brand-title">Cleanova</span>
+          <span class="brand-sub">Smart Cleaning. Better Living.</span>
+        </div>
+      </div>
+
+      <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle Light and Dark Mode">
+        <span class="theme-icon-sun hidden">☀️</span>
+        <span class="theme-icon-moon">🌙</span>
+        <span class="theme-toggle-text">Dark Mode</span>
+      </button>
+    </header>
+
+    <main class="auth-main">
+      <section class="auth-intro">
+        <div class="hero-emblem-showcase">
+          <img
+            src="Cleanova_Cosmic_Cleaning_Emblem.png"
+            alt="Cleanova — Smart Cleaning. Better Living."
+            class="hero-emblem-img"
+          />
+        </div>
+
+        <span class="badge-lavender">Shared Dormitory Workspace</span>
+        <h1>Keep every room spotless, fair, and accountable.</h1>
+        <p>
+          Organize rotating cleaning schedules, monitor room readiness, and verify tasks with photo evidence across your entire dormitory group.
+        </p>
+
+        <div class="intro-cards">
+          <div class="intro-card">
+            <strong>For Dormitory Owners</strong>
+            <span>Create your dorm group, share a unique joining code, manage rooms, and generate fair cleaning rotations.</span>
+          </div>
+          <div class="intro-card">
+            <strong>For Tenants</strong>
+            <span>Join with your owner's code, view dormitory-wide cleaning statuses, complete duties, and submit photo reports.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" id="tabLogin" class="auth-tab active" role="tab" aria-selected="true">Log In</button>
+          <button type="button" id="tabSignup" class="auth-tab" role="tab" aria-selected="false">Sign Up</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" class="auth-form" novalidate>
+          <h2>Welcome back</h2>
+          <p class="form-subtitle">Sign in with your username and password.</p>
+
+          <div id="loginAlert" class="form-alert error hidden" role="alert"></div>
+
+          <div class="form-group">
+            <label for="loginUsername">Username</label>
+            <input type="text" id="loginUsername" placeholder="Enter your username" autocomplete="username" required />
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <div class="input-with-action">
+              <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required />
+              <button type="button" class="text-action-btn toggle-password" data-target="loginPassword">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Log In to Cleanova</button>
+        </form>
+
+        <!-- SIGN UP FORM -->
+        <form id="signupForm" class="auth-form hidden" novalidate>
+          <h2>Create your account</h2>
+          <p class="form-subtitle">No email required. Select your role to begin.</p>
+
+          <div id="signupAlert" class="form-alert error hidden" role="alert"></div>
+
+          <div class="form-group">
+            <label>Select Account Role</label>
+            <div class="role-grid">
+              <label class="role-choice">
+                <input type="radio" name="signupRole" value="owner" checked />
+                <div class="role-box">
+                  <strong>Dormitory Owner</strong>
+                  <span>Landlady / Landlord</span>
+                </div>
+              </label>
+
+              <label class="role-choice">
+                <input type="radio" name="signupRole" value="tenant" />
+                <div class="role-box">
+                  <strong>Tenant</strong>
+                  <span>Dormitory Resident</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="signupFullName">Full Name</label>
+            <input type="text" id="signupFullName" placeholder="e.g., Maria Santos" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="signupUsername">Username</label>
+              <input type="text" id="signupUsername" placeholder="Choose a username" autocomplete="username" required />
+            </div>
+
+            <div class="form-group">
+              <label for="signupPassword">Password</label>
+              <div class="input-with-action">
+                <input type="password" id="signupPassword" placeholder="Create password" autocomplete="new-password" required />
+                <button type="button" class="text-action-btn toggle-password" data-target="signupPassword">Show</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       AUTHENTICATED APPLICATION SHELL
+       ========================================================= -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-emblem-wrap">
+            <img
+              src="Cleanova_Cosmic_Cleaning_Emblem.png"
+              alt="Cleanova Emblem"
+              class="brand-emblem-img"
+            />
+          </div>
+          <div>
+            <span class="brand-title">Cleanova</span>
+            <span id="sidebarGroupLabel" class="brand-sub">No Group Active</span>
+          </div>
+        </div>
+        <button type="button" id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation">✕</button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main Navigation">
+        <button type="button" class="nav-item active" data-section="overview">
+          <span class="nav-icon">📊</span> Overview
+        </button>
+        <button type="button" class="nav-item" data-section="members">
+          <span class="nav-icon">👥</span> Dormitory Members
+        </button>
+        <button type="button" class="nav-item" data-section="rooms">
+          <span class="nav-icon">🚪</span> Rooms
+        </button>
+        <button type="button" class="nav-item" data-section="schedule">
+          <span class="nav-icon">🗓️</span> Cleaning Schedule
+        </button>
+        <button type="button" class="nav-item" data-section="status">
+          <span class="nav-icon">✅</span> Cleaning Status
+        </button>
+        <button type="button" class="nav-item" data-section="reports">
+          <span class="nav-icon">📸</span> Reports
+          <span id="navReportBadge" class="nav-badge hidden">0</span>
+        </button>
+        <button type="button" class="nav-item" data-section="performance">
+          <span class="nav-icon">📈</span> Performance Report
+        </button>
+        <button type="button" class="nav-item" data-section="settings">
+          <span class="nav-icon">⚙️</span> Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div id="userAvatar" class="avatar">U</div>
+          <div class="user-meta">
+            <strong id="sidebarUserName">User Name</strong>
+            <span id="sidebarUserRole">Role</span>
+          </div>
+        </div>
+        <button type="button" id="logoutBtn" class="btn btn-outline btn-full">Log Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Open navigation">☰</button>
+          <div>
+            <h1 id="pageTitle">Overview</h1>
+            <p id="pageSubtitle" class="page-subtitle">Dormitory cleaning summary and active alerts</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Group Action Buttons -->
+          <button type="button" id="openCreateGroupBtn" class="btn btn-primary owner-only hidden">
+            + Create Dormitory Group
+          </button>
+          <button type="button" id="openJoinGroupBtn" class="btn btn-primary tenant-only hidden">
+            + Join Dormitory Group
+          </button>
+
+          <!-- Reminder Notification Bell -->
+          <div class="notification-wrapper">
+            <button type="button" id="reminderBellBtn" class="icon-btn bell-btn" aria-label="Cleaning Reminders">
+              🔔
+              <span id="reminderCountBadge" class="bell-badge hidden">0</span>
+            </button>
+
+            <div id="reminderDropdown" class="reminder-dropdown hidden">
+              <div class="dropdown-header">
+                <strong>Cleaning Reminders</strong>
+                <span id="reminderSummaryText">0 active alerts</span>
+              </div>
+              <div id="reminderDropdownList" class="dropdown-list"></div>
+            </div>
+          </div>
+
+          <!-- Theme Toggle -->
+          <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle Light and Dark Mode">
+            <span class="theme-icon-sun hidden">☀️</span>
+            <span class="theme-icon-moon">🌙</span>
+            <span class="theme-toggle-text">Dark Mode</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- NO GROUP ONBOARDING BANNER -->
+      <section id="noGroupView" class="empty-workspace hidden">
+        <div class="onboarding-card">
+          <span class="badge-lavender">Workspace Setup Required</span>
+          <h2 id="noGroupTitle">Welcome to Cleanova!</h2>
+          <p id="noGroupDescription">
+            Create or join a shared dormitory group to start managing rooms, schedules, and cleaning reports.
+          </p>
+
+          <!-- Owner Onboarding Action -->
+          <div id="ownerNoGroupActions" class="onboarding-actions hidden">
+            <button type="button" id="heroCreateGroupBtn" class="btn btn-primary btn-lg">
+              Create Dormitory Group
+            </button>
+          </div>
+
+          <!-- Tenant Onboarding Action -->
+          <div id="tenantNoGroupActions" class="onboarding-actions hidden">
+            <button type="button" id="heroJoinGroupBtn" class="btn btn-primary btn-lg">
+              Join Dormitory Group
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACTIVE DORMITORY GROUP CONTENT -->
+      <main id="groupWorkspace" class="content-area hidden">
+        <!-- =====================================================
+             1. OVERVIEW SECTION
+             ===================================================== -->
+        <section id="section-overview" class="page-section">
+          <!-- Dormitory Group Banner & Joining Code -->
+          <div class="group-banner">
+            <div>
+              <span class="badge-lavender">Active Dormitory Group</span>
+              <h2 id="overviewDormName">Dormitory Name</h2>
+              <p id="overviewDormDetails" class="muted-text">Managed by Owner</p>
+            </div>
+
+            <div class="invite-code-box">
+              <span class="code-caption">Dormitory Joining Code</span>
+              <div class="code-row">
+                <code id="overviewJoinCode">CLNV-0000</code>
+                <button type="button" id="copyJoinCodeBtn" class="btn btn-secondary btn-sm">Copy Code</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Stats Grid -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Total Tenants</span>
+              <strong id="kpiTotalTenants" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Total Rooms</span>
+              <strong id="kpiTotalRooms" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card status-border-pending">
+              <span class="kpi-label">Pending Tasks</span>
+              <strong id="kpiPendingTasks" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card status-border-completed">
+              <span class="kpi-label">Completed Tasks</span>
+              <strong id="kpiCompletedTasks" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card status-border-reported">
+              <span class="kpi-label">Reported Tasks</span>
+              <strong id="kpiReportedTasks" class="kpi-value">0</strong>
+            </div>
+          </div>
+
+          <!-- Active Cleaning Reminders Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Cleaning Reminders &amp; Alerts</h3>
+                <p class="muted-text">Approaching, ending soon, and overdue cleaning responsibilities</p>
+              </div>
+            </div>
+            <div id="overviewRemindersList" class="reminders-grid"></div>
+          </div>
+
+          <!-- Two-Column Upcoming Schedules & Recent Reports -->
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Upcoming Cleaning Schedules</h3>
+                <button type="button" class="text-link-btn" data-nav-jump="schedule">View Full Schedule →</button>
+              </div>
+              <div id="overviewUpcomingList" class="stack-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Recent Cleaning Reports</h3>
+                <button type="button" class="text-link-btn" data-nav-jump="reports">View All Reports →</button>
+              </div>
+              <div id="overviewRecentReports" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             2. DORMITORY MEMBERS SECTION
+             ===================================================== -->
+        <section id="section-members" class="page-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Dormitory Group Members</h3>
+                <p class="muted-text">All members share synchronized access to dormitory rooms, schedules, and reports.</p>
+              </div>
+              <div class="inline-code-pill">
+                <span>Invite Code:</span>
+                <strong id="membersJoinCode">CLNV-0000</strong>
+                <button type="button" class="btn btn-secondary btn-sm copy-code-trigger">Copy Code</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Member Name</th>
+                    <th>Username</th>
+                    <th>User ID</th>
+                    <th>Role</th>
+                    <th>Assigned Room</th>
+                    <th>Joined</th>
+                    <th class="owner-only">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="membersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             3. ROOMS SECTION (WITH DRAG-AND-DROP TENANT ASSIGNMENT)
+             ===================================================== -->
+        <section id="section-rooms" class="page-section hidden">
+          <div class="section-toolbar">
+            <div>
+              <h3>Dormitory Rooms</h3>
+              <p class="muted-text">Click any room card to inspect assigned tenants, cleaning duties, status, and history.</p>
+            </div>
+            <button type="button" id="openAddRoomBtn" class="btn btn-primary owner-only hidden">+ Add Room</button>
+          </div>
+
+          <!-- Drag-and-Drop Tenant-to-Room Assigner (Owner Only) -->
+          <div id="roomDragOrganizer" class="card dnd-panel owner-only hidden">
+            <div class="card-header">
+              <div>
+                <h4>Visual Room Assignment (Drag &amp; Drop)</h4>
+                <p class="muted-text">Drag any tenant badge below and drop it directly onto a Room card to assign them.</p>
+              </div>
+            </div>
+            <div id="draggableTenantsPool" class="draggable-pool"></div>
+          </div>
+
+          <div id="roomsGrid" class="rooms-grid"></div>
+        </section>
+
+        <!-- =====================================================
+             4. CLEANING SCHEDULE SECTION (GENERATOR + DND VISUAL EDITOR)
+             ===================================================== -->
+        <section id="section-schedule" class="page-section hidden">
+          <!-- Automatic Cleaning Schedule Generator (Owner Only) -->
+          <div id="scheduleGeneratorCard" class="card owner-only hidden">
+            <div class="card-header">
+              <div>
+                <h3>Automatic Cleaning Schedule Generator</h3>
+                <p class="muted-text">Fairly rotates cleaning duties across all tenants without repeating turns prematurely.</p>
+              </div>
+            </div>
+
+            <form id="scheduleGeneratorForm" class="generator-form">
+              <div class="form-row-3">
+                <div class="form-group">
+                  <label for="genFrequency">Schedule Frequency</label>
+                  <select id="genFrequency" required>
+                    <option value="daily">Daily Rotation</option>
+                    <option value="weekly" selected>Weekly Rotation</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="genStartDate">Starting Date</label>
+                  <input type="date" id="genStartDate" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="genRounds">Rotation Cycles</label>
+                  <select id="genRounds">
+                    <option value="1" selected>1 Full Cycle (Every Tenant Once)</option>
+                    <option value="2">2 Full Cycles</option>
+                    <option value="3">3 Full Cycles</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="genDutiesList">Cleaning Tasks to Rotate (comma-separated)</label>
+                <input
+                  type="text"
+                  id="genDutiesList"
+                  value="Sweep & Mop Floor, Clean Bathroom & Sink, Empty Trash & Sanitize Bins, Wipe Windows & Surfaces"
+                  required
+                />
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Generate Fair Schedule</button>
+                <button type="button" id="openManualTaskBtn" class="btn btn-secondary">+ Add / Assign Duty Manually</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Visual Drag-and-Drop Reassignment Editor (Owner Only) -->
+          <div id="scheduleDndEditor" class="card dnd-panel owner-only hidden">
+            <div class="card-header">
+              <div>
+                <h4>Visual Schedule Reassignment Editor (Drag &amp; Drop)</h4>
+                <p class="muted-text">Drag any scheduled duty card into a tenant's lane to reassign responsibility immediately.</p>
+              </div>
+            </div>
+            <div id="tenantScheduleLanes" class="lanes-grid"></div>
+          </div>
+
+          <!-- Master Schedule Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Master Cleaning Schedule</h3>
+                <p class="muted-text">Synchronized dormitory cleaning timetable visible to all members.</p>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Scheduled Date</th>
+                    <th>Assigned Tenant</th>
+                    <th>Room / Area</th>
+                    <th>Cleaning Task</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="scheduleTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             5. CLEANING STATUS TRACKER SECTION
+             ===================================================== -->
+        <section id="section-status" class="page-section hidden">
+          <div class="section-toolbar">
+            <div>
+              <h3>Dormitory-Wide Cleaning Status Tracker</h3>
+              <p class="muted-text">Monitor Pending, Completed, and Reported duties across every room in real time.</p>
+            </div>
+
+            <div class="filter-pills">
+              <button type="button" class="pill-filter active" data-status-filter="all">All</button>
+              <button type="button" class="pill-filter" data-status-filter="Pending">Pending</button>
+              <button type="button" class="pill-filter" data-status-filter="Completed">Completed</button>
+              <button type="button" class="pill-filter" data-status-filter="Reported">Reported</button>
+            </div>
+          </div>
+
+          <!-- Drag-and-Drop Status Board -->
+          <div class="kanban-grid">
+            <div class="kanban-col" data-drop-status="Pending">
+              <div class="kanban-header status-head-pending">
+                <span>⏳ Pending</span>
+                <strong id="kanbanPendingCount">0</strong>
+              </div>
+              <div id="kanbanPendingList" class="kanban-body"></div>
+            </div>
+
+            <div class="kanban-col" data-drop-status="Completed">
+              <div class="kanban-header status-head-completed">
+                <span>✅ Completed</span>
+                <strong id="kanbanCompletedCount">0</strong>
+              </div>
+              <div id="kanbanCompletedList" class="kanban-body"></div>
+            </div>
+
+            <div class="kanban-col" data-drop-status="Reported">
+              <div class="kanban-header status-head-reported">
+                <span>🚨 Reported</span>
+                <strong id="kanbanReportedCount">0</strong>
+              </div>
+              <div id="kanbanReportedList" class="kanban-body"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             6. REPORTS WITH PHOTO EVIDENCE SECTION
+             ===================================================== -->
+        <section id="section-reports" class="page-section hidden">
+          <div class="two-col-reports">
+            <!-- Submit Report Form -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Submit Cleaning Report</h3>
+                  <p class="muted-text">Report incomplete duties or dirty spaces with photo evidence.</p>
+                </div>
+              </div>
+
+              <form id="reportForm" class="stacked-form">
+                <div class="form-group">
+                  <label for="reportIssueType">Issue Category</label>
+                  <select id="reportIssueType" required>
+                    <option value="Incomplete Cleaning Duty">Cleaning duty was not completed</option>
+                    <option value="Area Left Dirty">Area or surface was left dirty</option>
+                    <option value="Other Cleaning Concern">Other cleaning-related concern</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="reportRoomSelect">Room / Area</label>
+                  <select id="reportRoomSelect" required></select>
+                </div>
+
+                <div class="form-group">
+                  <label for="reportTaskSelect">Related Cleaning Task (Optional)</label>
+                  <select id="reportTaskSelect">
+                    <option value="">— General / Not linked to a specific task —</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="reportDescription">Description / Explanation</label>
+                  <textarea id="reportDescription" rows="3" placeholder="Describe what was left uncleaned or missed..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="reportPhotoInput">Upload Photo Evidence</label>
+                  <input type="file" id="reportPhotoInput" accept="image/*" required />
+                  <div id="reportPhotoPreviewWrap" class="photo-preview-wrap hidden">
+                    <img id="reportPhotoPreview" alt="Evidence preview" />
+                    <button type="button" id="clearPhotoBtn" class="btn btn-outline btn-sm">Remove Photo</button>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Submit Report with Evidence</button>
+              </form>
+            </div>
+
+            <!-- Group Reports Feed -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Dormitory Cleaning Reports</h3>
+                  <p class="muted-text">Visible to all group members. Owners can review and resolve reports without deleting history.</p>
+                </div>
+              </div>
+              <div id="reportsFeedList" class="reports-feed"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             7. CLEANING PERFORMANCE REPORT SECTION
+             ===================================================== -->
+        <section id="section-performance" class="page-section hidden">
+          <!-- Visual Summary Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Dormitory Cleaning Visual Summary</h3>
+                <p id="perfPeriodSubtitle" class="muted-text">Showing Weekly Performance Breakdown</p>
+              </div>
+
+              <div class="filter-pills">
+                <button type="button" class="pill-filter active" data-perf-period="weekly">Weekly</button>
+                <button type="button" class="pill-filter" data-perf-period="monthly">Monthly</button>
+                <button type="button" class="pill-filter" data-perf-period="all">All Time</button>
+              </div>
+            </div>
+
+            <div id="perfVisualSummary" class="visual-summary-box"></div>
+          </div>
+
+          <!-- Filter Controls & Performance Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Tenant Cleaning Performance Table</h3>
+                <p class="muted-text">Automatically updates whenever a cleaning task changes status.</p>
+              </div>
+            </div>
+
+            <div class="perf-filters">
+              <div class="form-group">
+                <label for="perfFilterTenant">Filter by Tenant</label>
+                <select id="perfFilterTenant">
+                  <option value="all">All Tenants</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="perfFilterRoom">Filter by Room</label>
+                <select id="perfFilterRoom">
+                  <option value="all">All Rooms</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="perfFilterDate">Filter by Specific Date</label>
+                <input type="date" id="perfFilterDate" />
+              </div>
+
+              <div class="form-group filter-reset-wrap">
+                <button type="button" id="resetPerfFiltersBtn" class="btn btn-outline">Reset Filters</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tenant Name</th>
+                    <th>Completed</th>
+                    <th>Pending</th>
+                    <th>Reported</th>
+                    <th>Total Tasks</th>
+                  </tr>
+                </thead>
+                <tbody id="performanceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             8. SETTINGS SECTION
+             ===================================================== -->
+        <section id="section-settings" class="page-section hidden">
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Account &amp; Appearance</h3>
+              </div>
+              <div class="settings-list">
+                <div class="setting-row">
+                  <div>
+                    <strong>Full Name</strong>
+                    <p id="settingFullName" class="muted-text">—</p>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <strong>Username &amp; User ID</strong>
+                    <p id="settingUserMeta" class="muted-text">—</p>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <strong>Role</strong>
+                    <p id="settingRole" class="muted-text">—</p>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <strong>Theme Preference</strong>
+                    <p class="muted-text">Switch between White/Deep Purple Light Mode and Dark Violet Dark Mode.</p>
+                  </div>
+                  <button type="button" class="btn btn-secondary" data-theme-toggle>Switch Theme</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Dormitory Group Settings</h3>
+              </div>
+              <div class="settings-list">
+                <div class="setting-row">
+                  <div>
+                    <strong>Dormitory Name</strong>
+                    <p id="settingDormName" class="muted-text">—</p>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <strong>Joining Code</strong>
+                    <p id="settingJoinCode" class="muted-text">—</p>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm copy-code-trigger">Copy Code</button>
+                </div>
+
+                <!-- Owner Only Group Management -->
+                <div id="ownerGroupDangerZone" class="danger-zone owner-only hidden">
+                  <strong>Owner Group Controls</strong>
+                  <p class="muted-text">Deleting the dormitory group permanently removes all rooms, schedules, and reports for all members.</p>
+                  <button type="button" id="deleteDormGroupBtn" class="btn btn-danger">Delete Dormitory Group</button>
+                </div>
+
+                <!-- Tenant Only Leave Group -->
+                <div id="tenantGroupZone" class="danger-zone tenant-only hidden">
+                  <strong>Membership</strong>
+                  <p class="muted-text">Leave this dormitory group to join a different dormitory with another code.</p>
+                  <button type="button" id="leaveDormGroupBtn" class="btn btn-outline">Leave Dormitory Group</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALS
+       ========================================================= -->
+  <!-- Create Dormitory Group Modal -->
+  <div id="createGroupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Create Dormitory Group</h3>
+        <button type="button" class="icon-btn close-modal" data-close-modal="createGroupModal">✕</button>
+      </div>
+      <form id="createGroupForm" class="stacked-form">
+        <div class="form-group">
+          <label for="newDormName">Dormitory Name</label>
+          <input type="text" id="newDormName" placeholder="e.g., Lavender Heights Dormitory" required />
+        </div>
+        <div class="form-group">
+          <label for="newDormAddress">Address / Location</label>
+          <input type="text" id="newDormAddress" placeholder="e.g., 142 University Ave." />
+        </div>
+        <div class="form-group">
+          <label for="newDormNotes">House Cleaning Guidelines (Optional)</label>
+          <textarea id="newDormNotes" rows="2" placeholder="e.g., Complete daily tasks before 8:00 PM."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Create Group &amp; Generate Code</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Join Dormitory Group Modal -->
+  <div id="joinGroupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Join Dormitory Group</h3>
+        <button type="button" class="icon-btn close-modal" data-close-modal="joinGroupModal">✕</button>
+      </div>
+      <form id="joinGroupForm" class="stacked-form">
+        <div id="joinGroupAlert" class="form-alert error hidden"></div>
+        <div class="form-group">
+          <label for="joinCodeInput">Enter Joining Code</label>
+          <input type="text" id="joinCodeInput" class="code-input" placeholder="e.g., CLNV-7A2K" required />
+        </div>
+        <p class="muted-text">Ask your landlady or landlord for the unique dormitory joining code.</p>
+        <button type="submit" class="btn btn-primary btn-full">Validate &amp; Join Group</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Room Modal -->
+  <div id="roomFormModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="roomModalTitle">Add Room</h3>
+        <button type="button" class="icon-btn close-modal" data-close-modal="roomFormModal">✕</button>
+      </div>
+      <form id="roomForm" class="stacked-form">
+        <input type="hidden" id="editRoomId" />
+        <div class="form-group">
+          <label for="roomNameInput">Room Number or Name</label>
+          <input type="text" id="roomNameInput" placeholder="e.g., Room 1" required />
+        </div>
+        <div class="form-group">
+          <label for="roomAreaType">Room / Area Type</label>
+          <select id="roomAreaType">
+            <option value="Bedroom">Tenant Bedroom</option>
+            <option value="Common Area">Shared / Common Area (Kitchen, Bath, Hallway)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Assign Tenants to Room</label>
+          <div id="roomTenantCheckboxes" class="checkbox-list"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Save Room</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Room Detail Inspection Modal -->
+  <div id="roomDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <span id="detailRoomTypeBadge" class="badge-lavender">Room</span>
+          <h3 id="detailRoomTitle">Room 1</h3>
+        </div>
+        <button type="button" class="icon-btn close-modal" data-close-modal="roomDetailModal">✕</button>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-box">
+          <span class="detail-label">Current Cleaning Status</span>
+          <div id="detailRoomStatusBadge"></div>
+        </div>
+        <div class="detail-box">
+          <span class="detail-label">Assigned Tenants</span>
+          <div id="detailRoomTenants" class="tag-list"></div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h4>Assigned Cleaning Duties</h4>
+        <div id="detailRoomDuties" class="stack-list"></div>
+      </div>
+
+      <div class="detail-section">
+        <h4>Cleaning &amp; Report History</h4>
+        <div id="detailRoomHistory" class="stack-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual Add / Edit Cleaning Task Modal -->
+  <div id="taskModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">Assign Cleaning Duty</h3>
+        <button type="button" class="icon-btn close-modal" data-close-modal="taskModal">✕</button>
+      </div>
+      <form id="taskForm" class="stacked-form">
+        <input type="hidden" id="editTaskId" />
+        <div class="form-group">
+          <label for="taskTenantSelect">Assigned Tenant</label>
+          <select id="taskTenantSelect" required></select>
+        </div>
+        <div class="form-group">
+          <label for="taskRoomSelect">Room / Area</label>
+          <select id="taskRoomSelect" required></select>
+        </div>
+        <div class="form-group">
+          <label for="taskDescriptionInput">Cleaning Duty Description</label>
+          <input type="text" id="taskDescriptionInput" placeholder="e.g., Sweep & mop floor, sanitize sink" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskDateInput">Scheduled Date</label>
+            <input type="date" id="taskDateInput" required />
+          </div>
+          <div class="form-group">
+            <label for="taskStatusSelect">Status</label>
+            <select id="taskStatusSelect">
+              <option value="Pending">Pending</option>
+              <option value="Completed">Completed</option>
+              <option value="Reported">Reported</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Save Cleaning Task</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Photo Evidence Lightbox Modal -->
+  <div id="photoLightboxModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="lightboxTitle">Cleaning Report Evidence</h3>
+        <button type="button" class="icon-btn close-modal" data-close-modal="photoLightboxModal">✕</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" alt="Full size cleaning report evidence" />
+        <p id="lightboxCaption" class="muted-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
