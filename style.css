@@ -100,12 +100,17 @@ body {
   transition: all 0.2s ease;
 }
 
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .btn-primary {
   background-color: var(--purple-royal);
   color: #ffffff;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background-color: var(--purple-hover);
 }
 
@@ -119,7 +124,7 @@ body {
   color: #ede9fe;
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
   background-color: var(--bg-hover);
 }
 
@@ -129,7 +134,7 @@ body {
   border-color: var(--border-color);
 }
 
-.btn-outline:hover {
+.btn-outline:hover:not(:disabled) {
   border-color: var(--purple-royal);
   background-color: var(--bg-subtle);
 }
@@ -139,7 +144,7 @@ body {
   color: #ffffff;
 }
 
-.btn-danger:hover {
+.btn-danger:hover:not(:disabled) {
   background-color: #b91c1c;
 }
 
